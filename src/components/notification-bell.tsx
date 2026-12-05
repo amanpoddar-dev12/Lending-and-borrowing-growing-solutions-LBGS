@@ -110,7 +110,7 @@ export function NotificationBell() {
         orderId={orderId}
         open={!!orderId}
         onOpenChange={(v) => !v && setOrderId(null)}
-        canReview={role === "client"}
+        canReview={role === "client" || role === "admin"}
       />
     </>
   );

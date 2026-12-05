@@ -163,7 +163,7 @@ export function PendingActions({ initial = 4 }: { initial?: number }) {
         orderId={orderId}
         open={!!orderId}
         onOpenChange={(v) => !v && setOrderId(null)}
-        canReview={role === "client"}
+        canReview={role === "client" || role === "admin"}
       />
       <AssignClientDialog
         client={assigning}

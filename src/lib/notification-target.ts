@@ -7,7 +7,7 @@
  */
 export type NotificationTarget = { orderId: string } | { route: string } | null;
 
-const ORDER_TYPES = new Set(["order", "order_approval", "payment", "delivery", "order_update"]);
+const ORDER_TYPES = new Set(["order", "order_approval", "payment", "delivery", "order_update", "order_decision"]);
 
 export function notificationTarget(
   n: { type?: string | null; reference_id?: string | null },

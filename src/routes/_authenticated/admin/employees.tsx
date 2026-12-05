@@ -106,12 +106,7 @@ function Employees() {
   );
 }
 
-function EmployeeRow({ e, perms, updateFn, onSaved }: any) {
-  const mut = useMutation({
-    mutationFn: (patch: any) => updateFn({ data: { id: e.id, ...patch } }),
-    onSuccess: () => { onSaved(); toast.success("Saved"); },
-    onError: (err: any) => toast.error(err.message),
-  });
+function EmployeeRow({ e, perms }: any) {
   return (
     <tr className="border-b border-border/60">
       <td className="px-4 py-3 font-medium">{e.profiles?.name ?? "—"}
@@ -132,7 +127,6 @@ function EmployeeRow({ e, perms, updateFn, onSaved }: any) {
       <td className="py-3">{e.active ? <Badge>Active</Badge> : <Badge variant="secondary">Inactive</Badge>}</td>
       <td className="whitespace-nowrap py-3 pr-4 text-right">
         <EmployeePermissionsDialog employeeId={e.id} employeeName={e.profiles?.name ?? e.profiles?.email ?? "Employee"} current={perms} />
-        <Button size="sm" variant="ghost" onClick={() => mut.mutate({ active: !e.active })}>{e.active ? "Deactivate" : "Activate"}</Button>
       </td>
     </tr>
   );

@@ -3,6 +3,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { requirePermission } from "./permission-guard";
 import { optionalPanSchema } from "./client-pan";
+import { IN_PHONE_REGEX, IN_PHONE_MESSAGE, normalizeIndianPhone } from "./phone";
 export { PAN_REGEX } from "./client-pan";
 
 const isAdmin = async (ctx: { supabase: any; userId: string }) => {
@@ -10,12 +11,15 @@ const isAdmin = async (ctx: { supabase: any; userId: string }) => {
   return !!data;
 };
 
+/** Assigned employees are embedded by name so no screen ever has to show an ID. */
+const CLIENT_LIST_SELECT = "*, credit_purse(*), client_employees(employee_id, assigned_at, profiles:employee_id(name))";
+
 export const listClients = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("clients")
-      .select("*, credit_purse(*)")
+      .select(CLIENT_LIST_SELECT)
       .order("business_name");
     if (error) throw new Error(error.message);
     return data ?? [];
@@ -31,7 +35,7 @@ export const exportClients = createServerFn({ method: "GET" })
     if (!(await isAdmin(context))) throw new Error("Only an admin can export client data.");
     const { data, error } = await context.supabase
       .from("clients")
-      .select("*, credit_purse(*)")
+      .select(CLIENT_LIST_SELECT)
       .order("business_name");
     if (error) throw new Error(error.message);
     return data ?? [];
@@ -57,7 +61,7 @@ const clientSchema = z.object({
   business_type: z.string().optional().nullable(),
   contact_person: z.string().optional().nullable(),
   email: z.string().email().optional().or(z.literal("")).nullable(),
-  phone: z.string().trim().regex(PHONE_REGEX, "Phone must be in E.164 format, e.g. +919876543210"),
+  phone: z.string().trim().transform(normalizeIndianPhone).refine((v) => IN_PHONE_REGEX.test(v), IN_PHONE_MESSAGE),
   gst_number: z
     .string()
     .trim()
@@ -106,6 +110,27 @@ export const upsertClient = createServerFn({ method: "POST" })
     }
 
     let clientId = data.id;
+
+    // Duplicate check on normalized mobile + GSTIN. The database trigger is the
+    // final guard; this gives a clear message and flags split matches for review.
+    const findBy = async (col: "phone" | "gst_number", val: string) => {
+      const { data: rows } = await context.supabase.from("clients").select("id, business_name").eq(col, val).limit(5);
+      return ((rows ?? []) as any[]).filter((r) => r.id !== clientId);
+    };
+    const [byPhone, byGst] = await Promise.all([findBy("phone", values.phone), findBy("gst_number", values.gst_number)]);
+    if (byPhone.length || byGst.length) {
+      const split = byPhone[0] && byGst[0] && byPhone[0].id !== byGst[0].id;
+      await context.supabase.from("audit_logs").insert({
+        actor_id: context.userId, action: split ? "client.duplicate_conflict" : "client.duplicate_blocked",
+        module: "clients", status: split ? "flagged" : "failed", target_type: "client", target_id: clientId ?? null,
+        new_value: { phone: values.phone, gst_number: values.gst_number, phone_match: byPhone[0] ?? null, gst_match: byGst[0] ?? null },
+        remarks: split ? "Mobile and GSTIN match different clients — needs admin review" : null,
+      });
+      if (split) throw new Error(`This mobile belongs to ${byPhone[0].business_name} and this GSTIN to ${byGst[0].business_name}. Flagged for admin review — not merged.`);
+      const m = byPhone[0] ?? byGst[0];
+      throw new Error(`${m.business_name} already uses this ${byPhone[0] ? "mobile number" : "GST number"}.`);
+    }
+
     if (clientId) {
       const { error } = await context.supabase.from("clients").update(values).eq("id", clientId);
       if (error) throw new Error(error.message);
@@ -265,3 +290,28 @@ export const unassignClientFromEmployee = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+
+/**
+ * Admin-only deactivation (soft delete). History stays intact; the client's
+ * sign-in is blocked while inactive.
+ */
+export const setClientActive = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { id: string; active: boolean }) =>
+    z.object({ id: z.string().uuid(), active: z.boolean() }).parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    if (!(await isAdmin(context))) throw new Error("Only an admin can deactivate clients.");
+    const { data: c, error } = await context.supabase
+      .from("clients").update({ active: data.active }).eq("id", data.id).select("id, user_id, business_name").single();
+    if (error) throw new Error(error.message);
+    if (c.user_id) {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      await supabaseAdmin.auth.admin.updateUserById(c.user_id, { ban_duration: data.active ? "none" : "876000h" } as any);
+    }
+    await context.supabase.from("audit_logs").insert({
+      actor_id: context.userId, action: data.active ? "client.reactivated" : "client.deactivated", module: "clients",
+      status: "success", target_type: "client", target_id: data.id, new_value: { active: data.active, business_name: c.business_name },
+    });
+    return { ok: true };
+  });

@@ -192,3 +192,37 @@ export const listEmployeeActivity = createServerFn({ method: "GET" })
       tasks: tasksByEmp.get(e.id) ?? { open: 0, done: 0 },
     }));
   });
+
+/**
+ * Admin-only deactivation (soft delete) of an employee. Sign-in is blocked,
+ * history stays, and their client assignments are released (recorded in the
+ * audit log so they can be reassigned).
+ */
+export const setEmployeeActive = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ id: z.string().uuid(), active: z.boolean() }).parse(d))
+  .handler(async ({ data, context }) => {
+    if (!(await isAdmin(context))) throw new Error("Only an admin can deactivate employees.");
+    if (data.id === context.userId) throw new Error("You can't deactivate your own account.");
+    const { error } = await context.supabase.from("employee_profiles").update({ active: data.active }).eq("id", data.id);
+    if (error) throw new Error(error.message);
+    let released: any[] = [];
+    if (!data.active) {
+      const { data: rows, error: delErr } = await context.supabase
+        .from("client_employees").delete().eq("employee_id", data.id).select("client_id");
+      if (delErr) throw new Error(delErr.message);
+      released = rows ?? [];
+    }
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error: banErr } = await supabaseAdmin.auth.admin.updateUserById(data.id, {
+      ban_duration: data.active ? "none" : "876000h",
+    } as any);
+    if (banErr) throw new Error(banErr.message);
+    await context.supabase.from("audit_logs").insert({
+      actor_id: context.userId, action: data.active ? "employee.reactivated" : "employee.deactivated",
+      module: "employees", status: "success", target_type: "employee", target_id: data.id,
+      old_value: released.length ? { released_clients: released.map((r) => r.client_id) } : null,
+      new_value: { active: data.active },
+    });
+    return { ok: true, releasedClients: released.length };
+  });

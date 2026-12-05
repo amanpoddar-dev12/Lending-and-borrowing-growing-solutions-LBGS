@@ -13,8 +13,10 @@ import {
   CREDIT_TERMS_OPTIONS,
   GST_REGEX,
   PAN_REGEX,
-  PHONE_REGEX,
 } from "@/lib/clients.functions";
+import { IN_PHONE_REGEX, IN_PHONE_MESSAGE, normalizeIndianPhone } from "@/lib/phone";
+import { InPhoneInput } from "@/components/forms/in-phone-input";
+import { assignedEmployeeNames } from "@/lib/client-assignments";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { GeoAddressButton } from "@/components/clients/geo-address-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -23,7 +25,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
-import { Switch } from "@/components/ui/switch";
 import { inr } from "@/lib/format";
 import { PhoneDisplay } from "@/components/phone-display";
 import { downloadCsv, num, csvDate } from "@/lib/csv";
@@ -103,6 +104,7 @@ function Customers() {
           "Remaining credit (INR)": num(purse?.remaining_credit),
           "Utilization (%)": num(purse?.utilization_percent),
           KYC: c.kyc_verified ? "Verified" : "Pending",
+          "Assigned Employee": assignedEmployeeNames(c),
           Status: c.active ? "Active" : "Inactive",
           "Created on": csvDate(c.created_at),
         };
@@ -143,6 +145,7 @@ function Customers() {
                 <tr className="border-b border-border text-left text-muted-foreground">
                   <th className="px-4 py-3">Business</th>
                   <th className="py-3">Contact</th>
+                  <th className="py-3">Assigned to</th>
                   <th className="py-3">Credit limit</th>
                   <th className="py-3">Terms</th>
                   <th className="py-3">KYC</th>
@@ -151,7 +154,7 @@ function Customers() {
               </thead>
               <tbody>
                 {filtered.length === 0 && (
-                  <tr><td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">No clients yet</td></tr>
+                  <tr><td colSpan={7} className="px-4 py-8 text-center text-muted-foreground">No clients yet</td></tr>
                 )}
                 {shown.map((c: any) => (
                   <tr key={c.id} className="border-b border-border/60 hover:bg-muted/40">
@@ -164,6 +167,9 @@ function Customers() {
                       )}
                     </td>
                     <td className="py-3">{c.contact_person ?? "—"}<div className="text-xs text-muted-foreground"><PhoneDisplay phone={c.phone} canReveal /></div></td>
+                    <td className="py-3 text-sm">
+                      <span className={assignedEmployeeNames(c) === "Unassigned" ? "text-muted-foreground" : ""}>{assignedEmployeeNames(c)}</span>
+                    </td>
                     <td className="py-3">{inr(c.credit_limit)}</td>
                     <td className="py-3">{c.credit_terms}d</td>
                     <td className="py-3">
@@ -201,6 +207,7 @@ function Customers() {
                 <div className="text-xs text-muted-foreground">
                   <PhoneDisplay phone={c.phone} canReveal />
                 </div>
+                <div className="text-xs">Assigned to <span className="font-medium text-foreground">{assignedEmployeeNames(c)}</span></div>
                 <div className="text-xs">
                   Credit limit <span className="font-medium text-foreground">{inr(c.credit_limit)}</span> · Terms {c.credit_terms}d
                   {!c.active && <Badge variant="secondary" className="ml-2">inactive</Badge>}
@@ -261,7 +268,7 @@ function ClientForm({ editing, onDone, upsert }: { editing: any; onDone: () => v
   const limit = Number(v.credit_limit);
   const errors: string[] = [];
   if (v.business_name.trim().length < 2) errors.push("Business name is required");
-  if (!PHONE_REGEX.test(v.phone.trim())) errors.push("Phone must be in E.164 format, e.g. +919876543210");
+  if (!IN_PHONE_REGEX.test(normalizeIndianPhone(v.phone))) errors.push(IN_PHONE_MESSAGE);
   if (!GST_REGEX.test(v.gst_number.trim().toUpperCase())) errors.push("Enter a valid 15-character GST number");
   if (v.pan.trim() && !PAN_REGEX.test(v.pan.trim().toUpperCase())) errors.push("Enter a valid PAN, e.g. ABCDE1234F");
   if (!Number.isFinite(limit) || limit < MIN_CREDIT_LIMIT)
@@ -276,7 +283,7 @@ function ClientForm({ editing, onDone, upsert }: { editing: any; onDone: () => v
             ...v,
             gst_number: v.gst_number.trim().toUpperCase(),
             pan: v.pan.trim().toUpperCase(),
-            phone: v.phone.trim(),
+            phone: normalizeIndianPhone(v.phone),
             address: v.address?.trim() || null,
             latitude: v.latitude != null ? Number(v.latitude) : null,
             longitude: v.longitude != null ? Number(v.longitude) : null,
@@ -304,7 +311,7 @@ function ClientForm({ editing, onDone, upsert }: { editing: any; onDone: () => v
         <Field label="Business name" required><Input value={v.business_name} onChange={(e) => setV({ ...v, business_name: e.target.value })} /></Field>
         <Field label="Contact person"><Input value={v.contact_person} onChange={(e) => setV({ ...v, contact_person: e.target.value })} /></Field>
         <Field label="Email"><Input type="email" value={v.email} onChange={(e) => setV({ ...v, email: e.target.value })} /></Field>
-        <Field label="Phone" required><Input placeholder="+919876543210" value={v.phone} onChange={(e) => setV({ ...v, phone: e.target.value })} /></Field>
+        <Field label="Mobile number" required><InPhoneInput value={v.phone} onChange={(phone) => setV({ ...v, phone })} /></Field>
         <Field label="GST number" required><Input placeholder="27ABCDE1234F1Z5" value={v.gst_number} onChange={(e) => setV({ ...v, gst_number: e.target.value.toUpperCase() })} /></Field>
         <Field label="PAN number (optional)"><Input placeholder="ABCDE1234F" value={v.pan} onChange={(e) => setV({ ...v, pan: e.target.value.toUpperCase() })} /></Field>
         <Field label="Address" full>
@@ -350,10 +357,6 @@ function ClientForm({ editing, onDone, upsert }: { editing: any; onDone: () => v
           </Select>
         </Field>
         <Field label="Penalty rate / day"><Input type="number" step="0.001" value={v.penalty_rate_per_day} onChange={(e) => setV({ ...v, penalty_rate_per_day: e.target.value as any })} /></Field>
-        <div className="flex items-center gap-2 pt-6">
-          <Switch checked={v.active} onCheckedChange={(c) => setV({ ...v, active: c })} />
-          <Label>Active</Label>
-        </div>
       </div>
       {errors.length > 0 && (
         <ul className="list-disc space-y-0.5 pl-5 text-xs text-destructive">

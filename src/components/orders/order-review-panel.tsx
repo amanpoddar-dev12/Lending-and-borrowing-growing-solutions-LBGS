@@ -52,7 +52,9 @@ export function OrderReviewPanel({
 
   const { data: me } = useQuery({ queryKey: qk.me, queryFn: () => meFn() });
   const order: any = data?.order;
-  const allChecked = useMemo(() => CHECKS.every((c) => checked[c.key]), [checked]);
+  const isClient = me?.role === "client";
+  // The client confirms a checklist; an admin decides on the business's behalf.
+  const allChecked = useMemo(() => !isClient || CHECKS.every((c) => checked[c.key]), [checked, isClient]);
 
   const review = useMutation({
     mutationFn: (action: "approve" | "reject") =>
@@ -152,8 +154,13 @@ export function OrderReviewPanel({
               <>
                 <Separator />
                 <section className="space-y-3">
-                  <h3 className="text-sm font-medium">Confirm before approving</h3>
-                  {CHECKS.map((c) => (
+                  <h3 className="text-sm font-medium">{isClient ? "Confirm before approving" : "Accept or reject this order"}</h3>
+                  {!isClient && (
+                    <p className="text-xs text-muted-foreground">
+                      The client can also decide. Whoever decides first settles it.
+                    </p>
+                  )}
+                  {isClient && CHECKS.map((c) => (
                     <label key={c.key} className="flex cursor-pointer items-start gap-2 text-sm">
                       <Checkbox
                         checked={!!checked[c.key]}
@@ -217,7 +224,7 @@ export function OrderReviewPanel({
                       </>
                     )}
                   </div>
-                  {!allChecked && !rejecting && (
+                  {isClient && !allChecked && !rejecting && (
                     <p className="text-xs text-muted-foreground">Tick all confirmations to enable approval.</p>
                   )}
                 </section>
@@ -235,7 +242,11 @@ export function OrderReviewPanel({
                 {(data?.approvals ?? []).map((a: any) => (
                   <div key={a.id} className="rounded-lg border border-border p-3 text-sm">
                     <div className="flex items-center justify-between">
-                      <span className="capitalize font-medium">{a.action}</span>
+                      <span className="font-medium">
+                        <span className="capitalize">{a.action === "approve" ? "Accepted" : a.action === "reject" ? "Rejected" : a.action}</span>
+                        {a.profiles?.name ? ` by ${a.profiles.name}` : ""}
+                        {a.checklist?.decided_by ? ` (${a.checklist.decided_by})` : ""}
+                      </span>
                       <span className="text-xs text-muted-foreground">{fmtDateTime(a.created_at)}</span>
                     </div>
                     {a.remarks && <p className="mt-1 text-xs text-muted-foreground">{a.remarks}</p>}

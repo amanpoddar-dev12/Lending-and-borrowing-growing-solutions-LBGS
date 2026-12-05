@@ -26,6 +26,7 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { fmtDate } from "@/lib/format";
 import { qk } from "@/lib/query-keys";
+import { ClientManagementTab, EmployeeManagementTab } from "@/components/admin/account-management";
 
 export const Route = createFileRoute("/_authenticated/settings")({
   head: () => ({
@@ -55,9 +56,11 @@ function SettingsPage() {
       </div>
       <ProfileName name={me.profile?.name ?? ""} />
       <Tabs defaultValue="appearance">
-        <TabsList>
+        <TabsList className="h-auto flex-wrap">
           <TabsTrigger value="appearance">{t("settings.tabs.appearance")}</TabsTrigger>
           {isAdmin && <TabsTrigger value="admins">{t("settings.tabs.admins")}</TabsTrigger>}
+          {isAdmin && <TabsTrigger value="clients">Client Management</TabsTrigger>}
+          {isAdmin && <TabsTrigger value="employees">Employee Management</TabsTrigger>}
         </TabsList>
         <TabsContent value="appearance" className="mt-4">
           <AppearanceTab />
@@ -65,6 +68,16 @@ function SettingsPage() {
         {isAdmin && (
           <TabsContent value="admins" className="mt-4">
             <AdminsTab />
+          </TabsContent>
+        )}
+        {isAdmin && (
+          <TabsContent value="clients" className="mt-4">
+            <ClientManagementTab />
+          </TabsContent>
+        )}
+        {isAdmin && (
+          <TabsContent value="employees" className="mt-4">
+            <EmployeeManagementTab />
           </TabsContent>
         )}
       </Tabs>

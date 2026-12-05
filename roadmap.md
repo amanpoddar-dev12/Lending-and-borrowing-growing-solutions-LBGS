@@ -3,4 +3,9 @@
 - [x] Verify saved names and a downloaded workbook (admin save/reload/restore and actual Customers export; all roles share self-scoped RLS).
 - [x] Fix admin export paths that bypass logo branding and verify Audit log downloads (all and filtered).
 - [x] Embed watermarks as visible worksheet images for spreadsheet-viewer compatibility; visually verified a rendered Customers export with both header logos together.
-- [x] Make PAN optional in admin and employee client forms and creation validation; verified validation tests, signed-in admin blank-PAN Save availability, and database function/nullable column.
+- [x] Make PAN optional in admin and employee client forms and creation validation; verified validation tests, signed-in admin blank-PAN Save availability, and database function/nullable column.- [ ] 1. +91 fixed prefix and 10-digit validation in admin client form
+- [x] 2. Admin can approve/reject orders (notify admin+client, first decision wins, recorded)
+- [x] 3. Client onboarding/KYC: link existing client by phone/GSTIN, no duplicate KYC, uniqueness
+- [x] 4. Fix client-employee assignment visibility
+- [x] 5. Assigned Employee column in client Excel export
+- [x] 6. Settings: Client/Employee Management tabs with soft-delete (deactivate) + audit

@@ -27,13 +27,15 @@ type Table =
   | "order_events"
   | "order_approvals"
   | "order_payments"
-  | "delivery_otps";
+  | "delivery_otps"
+  | "client_employees";
 
 const WORKFLOW_TABLES: Table[] = [
   "orders",
   "order_events",
   "order_approvals",
   "order_payments",
+  "client_employees",
   "delivery_otps",
 ];
 
@@ -50,6 +52,8 @@ function keysForTable(table: Table): Array<readonly unknown[]> {
       return [qk.orders, qk.payments, qk.pendingTasks, qk.activityHistory(), qk.adminReports, qk.clients, qk.creditPurseHistory()];
     case "delivery_otps":
       return [qk.orders, qk.pendingTasks, qk.activityHistory()];
+    case "client_employees":
+      return [qk.clients, qk.clientAssignments(), qk.pendingTasks];
   }
 }
 

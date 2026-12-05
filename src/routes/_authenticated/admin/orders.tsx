@@ -188,7 +188,7 @@ function OrdersTable({ scope }: { scope: "admin" | "client" | "employee" }) {
         orderId={openId}
         open={!!openId}
         onOpenChange={(v) => setOpenId(v ? openId : null)}
-        canReview={me?.role === "client"}
+        canReview={me?.role === "client" || me?.role === "admin"}
       />
     </div>
   );

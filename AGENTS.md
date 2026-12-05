@@ -13,3 +13,6 @@
 - Self-service profile edits use authenticated server functions scoped to the caller's profile ID and existing RLS; never use privileged clients for ordinary name changes.
 - All flat-table Excel exports share the lazy-loaded exporter in src/lib/csv.ts so branding and worksheet formatting stay consistent across roles.
 - Keep optional PAN normalization in a browser-safe validation module so the server can validate it without importing authentication into tests.
+- Order approval decisions (client or admin) go through `client_review_order`, which row-locks the order so only the first decision applies; never update approval status directly.
+- Client phone/GST normalization and duplicate blocking live in the `clients_normalize_dedupe` trigger; server checks only add friendlier messages and conflict flags.
+- Client/employee "delete" is deactivation (active=false + sign-in ban) done only from Settings management tabs, so history stays intact.

@@ -9,7 +9,6 @@ import {
   CREDIT_TERMS_OPTIONS,
   GST_REGEX,
   PAN_REGEX,
-  PHONE_REGEX,
 } from "@/lib/clients.functions";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { GeoAddressButton } from "@/components/clients/geo-address-button";
@@ -28,6 +27,8 @@ import {
 } from "@/components/ui/dialog";
 import { inr } from "@/lib/format";
 import { PhoneDisplay } from "@/components/phone-display";
+import { IN_PHONE_REGEX, IN_PHONE_MESSAGE, normalizeIndianPhone } from "@/lib/phone";
+import { InPhoneInput } from "@/components/forms/in-phone-input";
 import { useMemo, useState } from "react";
 import { useVisibleRows } from "@/hooks/use-visible-rows";
 import { toast } from "sonner";
@@ -77,7 +78,7 @@ function EmpClients() {
   const limit = Number(form.credit_limit);
   const errors: string[] = [];
   if (form.business_name.trim().length < 2) errors.push("Business name is required");
-  if (!PHONE_REGEX.test(form.phone.trim())) errors.push("Phone must be in E.164 format, e.g. +919876543210");
+  if (!IN_PHONE_REGEX.test(normalizeIndianPhone(form.phone))) errors.push(IN_PHONE_MESSAGE);
   if (!GST_REGEX.test(form.gst_number.trim().toUpperCase())) errors.push("Enter a valid 15-character GST number");
   if (form.pan.trim() && !PAN_REGEX.test(form.pan.trim().toUpperCase())) errors.push("Enter a valid PAN, e.g. ABCDE1234F");
   if (!Number.isFinite(limit) || limit < MIN_CREDIT_LIMIT)
@@ -91,7 +92,7 @@ function EmpClients() {
           values: {
             business_name: form.business_name.trim(),
             contact_person: form.contact_person.trim() || null,
-            phone: form.phone.trim(),
+            phone: normalizeIndianPhone(form.phone),
             email: form.email.trim() || null,
             gst_number: form.gst_number.trim().toUpperCase(),
             pan: form.pan.trim().toUpperCase(),
@@ -167,11 +168,7 @@ function EmpClients() {
                 />
               </Field>
               <Field label="Mobile number *">
-                <Input
-                  placeholder="+919876543210"
-                  value={form.phone}
-                  onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
-                />
+                <InPhoneInput value={form.phone} onChange={(phone) => setForm((f) => ({ ...f, phone }))} />
               </Field>
               <div className="grid gap-3 sm:grid-cols-2">
                 <Field label="Email">

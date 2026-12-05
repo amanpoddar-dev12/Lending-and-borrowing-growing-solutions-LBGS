@@ -53,14 +53,56 @@ async function getRoles(userId: string): Promise<Set<string>> {
   return new Set((data ?? []).map((r: any) => r.role));
 }
 
-async function findClientRowByPhone(phone: string) {
+type ClientRow = { id: string; user_id: string | null; contact_person: string | null; business_name: string | null; active: boolean };
+
+/**
+ * Client record(s) for a phone. Tolerates legacy duplicate phones instead of
+ * failing: prefers a record already linked to `forUserId`, then an unlinked
+ * active one, then any active one.
+ */
+async function findClientRowByPhone(phone: string, forUserId?: string | null): Promise<ClientRow | null> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data } = await supabaseAdmin
     .from("clients")
-    .select("id, user_id, contact_person, business_name")
+    .select("id, user_id, contact_person, business_name, active")
     .eq("phone", phone)
-    .maybeSingle();
-  return data as { id: string; user_id: string | null; contact_person: string | null; business_name: string | null } | null;
+    .order("created_at", { ascending: true })
+    .limit(10);
+  const rows = (data ?? []) as ClientRow[];
+  return (
+    (forUserId && rows.find((r) => r.user_id === forUserId)) ||
+    rows.find((r) => !r.user_id && r.active) ||
+    rows.find((r) => r.active) ||
+    rows[0] ||
+    null
+  );
+}
+
+/**
+ * After a verified sign-in, attach the signed-in client account to the
+ * admin/employee-onboarded client record so no duplicate is created and all
+ * history, assignments and KYC carry over. A record already linked to a
+ * different account is never taken over — it is flagged for admin review.
+ */
+async function linkClientRecord(userId: string, phone: string) {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: own } = await supabaseAdmin.from("clients").select("id").eq("user_id", userId).limit(1);
+  if (own && own.length) return;
+  const row = await findClientRowByPhone(phone, userId);
+  if (!row) return;
+  if (row.user_id && row.user_id !== userId) {
+    await supabaseAdmin.from("audit_logs").insert({
+      actor_id: userId, action: "client.link_conflict", module: "clients", status: "flagged",
+      target_type: "client", target_id: row.id,
+      remarks: "Signed-in account's mobile matches a client already linked to another account — needs admin review",
+    } as any);
+    return;
+  }
+  await supabaseAdmin.from("clients").update({ user_id: userId }).eq("id", row.id).is("user_id", null);
+  await supabaseAdmin.from("audit_logs").insert({
+    actor_id: userId, action: "client.account_linked", module: "clients", status: "success",
+    target_type: "client", target_id: row.id,
+  } as any);
 }
 
 /**
@@ -172,10 +214,6 @@ export const verifyOtp = createServerFn({ method: "POST" })
         .from("profiles")
         .update({ phone: data.phone })
         .eq("id", userId);
-      await supabaseAdmin
-        .from("clients")
-        .update({ user_id: userId })
-        .eq("id", clientRow.id);
     }
 
     if (!userId) throw new Error("No account found for this phone number.");
@@ -185,6 +223,7 @@ export const verifyOtp = createServerFn({ method: "POST" })
     if (!roles.has(data.role)) {
       throw new Error(`This phone number is not registered as ${data.role}.`);
     }
+    if (data.role === "client") await linkClientRecord(userId, data.phone);
 
     // Rotate to a one-shot password, sign in to mint a session.
     const password = randomPassword();
