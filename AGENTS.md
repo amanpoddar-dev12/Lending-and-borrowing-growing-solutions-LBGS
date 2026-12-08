@@ -16,3 +16,6 @@
 - Order approval decisions (client or admin) go through `client_review_order`, which row-locks the order so only the first decision applies; never update approval status directly.
 - Client phone/GST normalization and duplicate blocking live in the `clients_normalize_dedupe` trigger; server checks only add friendlier messages and conflict flags.
 - Client/employee "delete" is deactivation (active=false + sign-in ban) done only from Settings management tabs, so history stays intact.
+- Offer rules (limits, status, which offers are live) live in the client-safe `src/lib/offers.ts`, shared by the form, server functions and tests; the database repeats them as CHECK constraints and RLS.
+- Offer images sit in the private `offer-images` bucket (the workspace blocks public buckets); `offers.image_url` holds the object name and the browser signs viewing links in `src/lib/offer-images.ts`, because server-signed links don't resolve in draft previews.
+- Demo sign-in is gated by `isPreviewHost` (src/lib/preview-host.ts) on the server as well as in the UI, so the published site can never mint a demo session.

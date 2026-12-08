@@ -15,6 +15,7 @@ import { BellRing, ChevronRight } from "lucide-react";
 import { PendingActions } from "@/components/tasks/pending-actions";
 import { RecentActivity } from "@/components/tasks/recent-activity";
 import { qk } from "@/lib/query-keys";
+import { OffersSection } from "@/components/offers/offers-section";
 
 export function ClientOverview() {
   useRealtimeOrders();
@@ -80,6 +81,8 @@ export function ClientOverview() {
       )}
 
 
+
+      <OffersSection />
 
       <PendingActions />
 

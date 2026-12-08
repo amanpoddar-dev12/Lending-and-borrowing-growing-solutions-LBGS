@@ -36,6 +36,9 @@ export const qk = {
   payments: ["payments"] as const,
   ledger: ["ledger"] as const,
   products: ["products"] as const,
+  offers: ["offers"] as const,
+  adminOffers: ["offers", "admin"] as const,
+  liveOffers: ["offers", "live"] as const,
 
   notifications: ["notifications"] as const,
   tasks: ["tasks"] as const,
@@ -59,6 +62,7 @@ export const STALE_TIMES: Array<[readonly unknown[], number]> = [
   [["profile-completion"], 10 * 60_000],
   [["admins"], 10 * 60_000],
   [["products"], 15 * 60_000],
+  [["offers"], 5 * 60_000],
 
   // Slow-moving business records.
   [["clients"], 45_000],

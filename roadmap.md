@@ -9,3 +9,7 @@
 - [x] 4. Fix client-employee assignment visibility
 - [x] 5. Assigned Employee column in client Excel export
 - [x] 6. Settings: Client/Employee Management tabs with soft-delete (deactivate) + audit
+
+- [x] Offers: admin management page (list, filters, form, image upload, duplicate/toggle/delete)
+- [x] Offers: client dashboard carousel of live offers
+- [x] Demo logins (admin/employee/client), preview only
