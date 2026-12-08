@@ -979,6 +979,73 @@ export type Database = {
         }
         Relationships: []
       }
+      order_adjustments: {
+        Row: {
+          amount: number
+          created_at: string
+          created_by: string
+          customer_reason: string | null
+          customer_reason_category: string | null
+          id: string
+          idempotency_key: string
+          internal_note: string | null
+          order_id: string
+          reversal_reason: string | null
+          reverses_adjustment_id: string | null
+          type: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          created_by: string
+          customer_reason?: string | null
+          customer_reason_category?: string | null
+          id?: string
+          idempotency_key: string
+          internal_note?: string | null
+          order_id: string
+          reversal_reason?: string | null
+          reverses_adjustment_id?: string | null
+          type: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          created_by?: string
+          customer_reason?: string | null
+          customer_reason_category?: string | null
+          id?: string
+          idempotency_key?: string
+          internal_note?: string | null
+          order_id?: string
+          reversal_reason?: string | null
+          reverses_adjustment_id?: string | null
+          type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_adjustments_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_adjustments_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_adjustments_reverses_adjustment_id_fkey"
+            columns: ["reverses_adjustment_id"]
+            isOneToOne: false
+            referencedRelation: "order_adjustments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       order_approvals: {
         Row: {
           action: string
@@ -1020,6 +1087,70 @@ export type Database = {
             columns: ["order_id"]
             isOneToOne: false
             referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      order_delivery_payments: {
+        Row: {
+          amount: number
+          collected_at: string
+          collected_by: string
+          created_at: string
+          id: string
+          idempotency_key: string
+          method: string
+          note: string | null
+          order_id: string
+          reversal_reason: string | null
+          reverses_payment_id: string | null
+        }
+        Insert: {
+          amount: number
+          collected_at?: string
+          collected_by: string
+          created_at?: string
+          id?: string
+          idempotency_key: string
+          method?: string
+          note?: string | null
+          order_id: string
+          reversal_reason?: string | null
+          reverses_payment_id?: string | null
+        }
+        Update: {
+          amount?: number
+          collected_at?: string
+          collected_by?: string
+          created_at?: string
+          id?: string
+          idempotency_key?: string
+          method?: string
+          note?: string | null
+          order_id?: string
+          reversal_reason?: string | null
+          reverses_payment_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_delivery_payments_collected_by_fkey"
+            columns: ["collected_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_delivery_payments_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_delivery_payments_reverses_payment_id_fkey"
+            columns: ["reverses_payment_id"]
+            isOneToOne: false
+            referencedRelation: "order_delivery_payments"
             referencedColumns: ["id"]
           },
         ]
@@ -1109,6 +1240,121 @@ export type Database = {
             columns: ["order_id"]
             isOneToOne: false
             referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      order_payment_audit_log: {
+        Row: {
+          action: string
+          actor_id: string | null
+          actor_role: string | null
+          after_value: Json | null
+          before_value: Json | null
+          created_at: string
+          entity_id: string | null
+          entity_type: string
+          id: string
+          ip_address: string | null
+          order_id: string | null
+          outcome: string
+          reason: string | null
+          user_agent: string | null
+        }
+        Insert: {
+          action: string
+          actor_id?: string | null
+          actor_role?: string | null
+          after_value?: Json | null
+          before_value?: Json | null
+          created_at?: string
+          entity_id?: string | null
+          entity_type: string
+          id?: string
+          ip_address?: string | null
+          order_id?: string | null
+          outcome?: string
+          reason?: string | null
+          user_agent?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          actor_role?: string | null
+          after_value?: Json | null
+          before_value?: Json | null
+          created_at?: string
+          entity_id?: string | null
+          entity_type?: string
+          id?: string
+          ip_address?: string | null
+          order_id?: string | null
+          outcome?: string
+          reason?: string | null
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
+      order_payment_state: {
+        Row: {
+          order_id: string
+          paid_at: string | null
+          status_before_paid: string | null
+          total_paid: number
+          total_relief: number
+          updated_at: string
+          version: number
+        }
+        Insert: {
+          order_id: string
+          paid_at?: string | null
+          status_before_paid?: string | null
+          total_paid?: number
+          total_relief?: number
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          order_id?: string
+          paid_at?: string | null
+          status_before_paid?: string | null
+          total_paid?: number
+          total_relief?: number
+          updated_at?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_payment_state_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      order_payment_view_only_admins: {
+        Row: {
+          created_at: string
+          set_by: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          set_by?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          set_by?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_payment_view_only_admins_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -1752,6 +1998,30 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_order_payment_access: {
+        Args: never
+        Returns: {
+          name: string
+          user_id: string
+          view_only: boolean
+        }[]
+      }
+      admin_order_payment_detail: { Args: { _order_id: string }; Returns: Json }
+      admin_order_payment_list: {
+        Args: never
+        Returns: {
+          balance_due: number
+          client_name: string
+          order_date: string
+          order_id: string
+          order_number: string
+          order_status: string
+          original_amount: number
+          total_paid: number
+          total_relief: number
+          version: number
+        }[]
+      }
       admin_review_payment: {
         Args: { p_action: string; p_payment_id: string; p_reason?: string }
         Returns: undefined
@@ -1759,6 +2029,10 @@ export type Database = {
       admin_upsert_field_visit: {
         Args: { p_id: string; p_values: Json }
         Returns: string
+      }
+      can_manage_order_payments: {
+        Args: { _user_id: string }
+        Returns: boolean
       }
       client_cancel_order: { Args: { p_id: string }; Returns: undefined }
       client_respond_invoice: {
@@ -1826,6 +2100,23 @@ export type Database = {
         Returns: undefined
       }
       mark_field_visits_overdue: { Args: never; Returns: number }
+      order_payment_action: {
+        Args: {
+          _action: string
+          _amount: number
+          _category: string
+          _collected_at: string
+          _expected_version: number
+          _idempotency_key: string
+          _ip?: string
+          _note: string
+          _order_id: string
+          _reason: string
+          _target_id: string
+          _user_agent?: string
+        }
+        Returns: Json
+      }
       refresh_credit_purse:
         | { Args: { _client_id: string }; Returns: undefined }
         | {
@@ -1848,6 +2139,15 @@ export type Database = {
       set_field_visit_voice_note: {
         Args: { p_id: string; p_path: string }
         Returns: undefined
+      }
+      set_order_payment_view_only: {
+        Args: {
+          _ip?: string
+          _user_agent?: string
+          _user_id: string
+          _view_only: boolean
+        }
+        Returns: Json
       }
       submit_credit_limit_request: {
         Args: { p_client_id: string; p_limit: number; p_terms: number }

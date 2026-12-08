@@ -13,3 +13,9 @@
 - [x] Offers: admin management page (list, filters, form, image upload, duplicate/toggle/delete)
 - [x] Offers: client dashboard carousel of live offers
 - [x] Demo logins (admin/employee/client), preview only
+
+- [ ] Order Payments: storage, rules and audit trail (done in database)
+- [ ] Order Payments: admin page, detail panel, relief/payment/reversal forms, access dialog, audit export
+- [ ] Order Payments: read-only customer breakdown on order detail
+- [ ] Order Payments: analytics cards (relief and payments this month)
+- [ ] Order Payments: verify success criteria

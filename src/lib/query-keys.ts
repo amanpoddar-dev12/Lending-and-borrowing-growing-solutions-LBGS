@@ -40,6 +40,13 @@ export const qk = {
   adminOffers: ["offers", "admin"] as const,
   liveOffers: ["offers", "live"] as const,
 
+  orderPayments: ["order-payments"] as const,
+  orderPaymentList: ["order-payments", "list"] as const,
+  orderPaymentDetail: (orderId: string | null) => ["order-payments", "detail", orderId] as const,
+  orderPaymentAccess: ["order-payments", "access"] as const,
+  orderPaymentMonth: ["order-payments", "month"] as const,
+  orderPaymentBreakdown: (orderId: string | null) => ["order-payments", "breakdown", orderId] as const,
+
   notifications: ["notifications"] as const,
   tasks: ["tasks"] as const,
   fieldVisits: ["field-visits"] as const,

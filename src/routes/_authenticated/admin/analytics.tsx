@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { lazy, Suspense, useMemo, useState } from "react";
 import { adminAnalytics } from "@/lib/analytics.functions";
+import { getOrderPaymentMonthTotals } from "@/lib/order-payments.functions";
 import { qk } from "@/lib/query-keys";
 import { inr, fmtDate } from "@/lib/format";
 import { downloadCsv } from "@/lib/csv";
@@ -405,6 +406,7 @@ function AnalyticsPage() {
                 <KpiCard kpi={kpiMap.collectionEfficiency} mode={compareMode} compact />
                 <KpiCard kpi={kpiMap.billedAmount} mode={compareMode} compact />
                 <StaticCard label="Open dues" value={compactNum(data.statics.openInvoiceCount)} hint="Orders with a remaining balance." />
+                <OrderPaymentMonthCards />
               </section>
               <div className="grid gap-4 lg:grid-cols-2">
                 <ChartCard title="Collections over time" empty={data.series.every((s: any) => !s.collected)}>
@@ -552,6 +554,17 @@ function KpiCard({ kpi, mode, compact: dense }: { kpi: any; mode: "previous" | "
         </div>
       </CardContent>
     </Card>
+  );
+}
+
+function OrderPaymentMonthCards() {
+  const fn = useServerFn(getOrderPaymentMonthTotals);
+  const { data } = useQuery({ queryKey: qk.orderPaymentMonth, queryFn: () => fn() });
+  return (
+    <>
+      <StaticCard label="Total relief given this month" value={data ? inr(data.relief) : NA} hint="Discounts given on the Order payments page this month, less reversals." />
+      <StaticCard label="Payments collected this month" value={data ? inr(data.paid) : NA} hint="Cash recorded at delivery on the Order payments page this month, less reversals." />
+    </>
   );
 }
 

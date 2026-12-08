@@ -38,7 +38,8 @@
     "fieldVisits": "Field visits",
     "myVisits": "My field visits",
     "analytics": "Analytics",
-    "offers": "Offers"
+    "offers": "Offers",
+    "orderPayments": "Order payments"
   },
   "auth": {
     "welcome": "Welcome to LBGS",

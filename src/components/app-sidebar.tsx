@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/sidebar";
 import {
   LayoutDashboard, Users, Package, Receipt, Wallet, ScrollText, MapPin,
-  ClipboardList, Clock, MapPinned, FileText, User, Settings, Activity, History, BadgeIndianRupee, BarChart3, Megaphone,
+  ClipboardList, Clock, MapPinned, FileText, User, Settings, Activity, History, BadgeIndianRupee, BarChart3, Megaphone, HandCoins,
 } from "lucide-react";
 
 
@@ -33,6 +33,7 @@ const navByRole: Record<Role, NavGroup[]> = {
       { key: "nav.products", url: "/admin/products", icon: Package },
       { key: "nav.offers", url: "/admin/offers", icon: Megaphone },
       { key: "nav.payments", url: "/admin/payments", icon: Wallet },
+      { key: "nav.orderPayments", url: "/admin/order-payments", icon: HandCoins },
       { key: "nav.credit", url: "/admin/credit", icon: Wallet },
       { key: "nav.locations", url: "/admin/locations", icon: MapPin },
       { key: "nav.fieldVisits", url: "/admin/field-visits", icon: MapPinned },

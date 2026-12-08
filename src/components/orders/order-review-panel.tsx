@@ -10,6 +10,7 @@ import { OrderStatusBadge } from "./order-status-badge";
 import { getOrderWorkflow, clientReviewOrder } from "@/lib/order-workflow.functions";
 import { getMe } from "@/lib/me.functions";
 import { OrderDeliverySection } from "./order-delivery-section";
+import { CustomerPaymentBreakdown } from "@/components/order-payments/customer-payment-breakdown";
 import { useRealtimeOrders } from "@/hooks/use-realtime-orders";
 import { inr, fmtDate, fmtDateTime } from "@/lib/format";
 import { toast } from "sonner";
@@ -231,6 +232,8 @@ export function OrderReviewPanel({
               </>
             )}
 
+
+            {isClient && <CustomerPaymentBreakdown orderId={order.id} />}
 
             {me?.role && (
               <OrderDeliverySection order={order} role={me.role as any} />
