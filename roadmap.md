@@ -14,8 +14,8 @@
 - [x] Offers: client dashboard carousel of live offers
 - [x] Demo logins (admin/employee/client), preview only
 
-- [ ] Order Payments: storage, rules and audit trail (done in database)
-- [ ] Order Payments: admin page, detail panel, relief/payment/reversal forms, access dialog, audit export
-- [ ] Order Payments: read-only customer breakdown on order detail
-- [ ] Order Payments: analytics cards (relief and payments this month)
-- [ ] Order Payments: verify success criteria
+- [x] Order Payments: storage, rules and audit trail (API checks passed: balances, rejections, view-only admin, client-safe reads, append-only)
+- [ ] Order Payments: admin page, detail panel, forms, access dialog, audit export — built, browser check not finished
+- [ ] Order Payments: read-only customer breakdown on order detail — built, not checked in a browser
+- [ ] Order Payments: analytics cards — built, not checked in a browser
+- [ ] Order Payments: finish browser check (script at /tmp/browser/op/ui.py; first locator needs narrowing to the Summary region)

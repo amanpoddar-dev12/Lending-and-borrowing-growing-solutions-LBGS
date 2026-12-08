@@ -385,9 +385,9 @@ const attempted = (r: AuditEntry) => {
 type FormProps = { detail: OrderPaymentDetail; saveKey: string; onClose: () => void; onSaved: () => void };
 
 /** A failed save reloads the order so the admin sees the latest balance. */
-function useSave<T>(fn: (v: T) => Promise<unknown>, done: string, onClose: () => void, onSaved: () => void) {
-  return useMutation({
-    mutationFn: fn,
+function useSave(fn: () => Promise<unknown>, done: string, onClose: () => void, onSaved: () => void) {
+  return useMutation<unknown, Error, void>({
+    mutationFn: () => fn(),
     onSuccess: () => {
       toast.success(done);
       onSaved();
