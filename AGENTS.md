@@ -18,7 +18,7 @@
 - Client/employee "delete" is deactivation (active=false + sign-in ban) done only from Settings management tabs, so history stays intact.
 - Offer rules (limits, status, which offers are live) live in the client-safe `src/lib/offers.ts`, shared by the form, server functions and tests; the database repeats them as CHECK constraints and RLS.
 - Offer images sit in the private `offer-images` bucket (the workspace blocks public buckets); `offers.image_url` holds the object name and the browser signs viewing links in `src/lib/offer-images.ts`, because server-signed links don't resolve in draft previews.
-- Demo sign-in is gated by `isPreviewHost` (src/lib/preview-host.ts) on the server as well as in the UI, so the published site can never mint a demo session.
+- No demo or shared test sign-in exists in code: every session comes from the OTP verify flow, so never add a server function that mints a session without one.
 - Order Payments writes go only through the `order_payment_action` database routine (locks the order, checks version and idempotency key, writes the audit row in the same transaction); tables have no direct write grants and are append-only by trigger.
 - Order Payments tables use explicit REVOKE then column-level SELECT grants, because database default privileges are permissive; clients read only customer-safe columns, admins read full detail via `admin_order_payment_*` routines.
 - New module tables are `order_adjustments`, `order_delivery_payments` and `order_payment_audit_log`, because `order_payments` and `audit_logs` already serve the proof-verification flow and the general audit page.

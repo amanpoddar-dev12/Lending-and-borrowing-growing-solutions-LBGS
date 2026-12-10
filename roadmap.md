@@ -12,7 +12,7 @@
 
 - [x] Offers: admin management page (list, filters, form, image upload, duplicate/toggle/delete)
 - [x] Offers: client dashboard carousel of live offers
-- [x] Demo logins (admin/employee/client), preview only
+- [x] Demo logins removed everywhere (owner request)
 
 - [x] Order Payments: storage, rules and audit trail (API checks passed: balances, rejections, view-only admin, client-safe reads, append-only)
 - [ ] Order Payments: admin page, detail panel, forms, access dialog, audit export — built, browser check not finished
