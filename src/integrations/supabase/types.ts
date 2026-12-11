@@ -266,6 +266,7 @@ export type Database = {
           credit_limit: number
           last_updated: string
           remaining_credit: number
+          reserved_credit: number
           used_credit: number
           utilization_percent: number
         }
@@ -275,6 +276,7 @@ export type Database = {
           credit_limit?: number
           last_updated?: string
           remaining_credit?: number
+          reserved_credit?: number
           used_credit?: number
           utilization_percent?: number
         }
@@ -283,6 +285,7 @@ export type Database = {
           credit_limit?: number
           last_updated?: string
           remaining_credit?: number
+          reserved_credit?: number
           used_credit?: number
           utilization_percent?: number
         }
@@ -1482,6 +1485,12 @@ export type Database = {
           change_request: Json | null
           client_id: string
           created_at: string
+          credit_approval_reason: string | null
+          credit_approval_status: string | null
+          credit_check: Json | null
+          credit_reviewed_at: string | null
+          credit_reviewed_by: string | null
+          credit_utilized_at: string | null
           delivery_date: string | null
           employee_id: string | null
           id: string
@@ -1497,6 +1506,12 @@ export type Database = {
           change_request?: Json | null
           client_id: string
           created_at?: string
+          credit_approval_reason?: string | null
+          credit_approval_status?: string | null
+          credit_check?: Json | null
+          credit_reviewed_at?: string | null
+          credit_reviewed_by?: string | null
+          credit_utilized_at?: string | null
           delivery_date?: string | null
           employee_id?: string | null
           id?: string
@@ -1511,6 +1526,12 @@ export type Database = {
           change_request?: Json | null
           client_id?: string
           created_at?: string
+          credit_approval_reason?: string | null
+          credit_approval_status?: string | null
+          credit_check?: Json | null
+          credit_reviewed_at?: string | null
+          credit_reviewed_by?: string | null
+          credit_utilized_at?: string | null
           delivery_date?: string | null
           employee_id?: string | null
           id?: string
@@ -1527,6 +1548,13 @@ export type Database = {
             columns: ["client_id"]
             isOneToOne: false
             referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_credit_reviewed_by_fkey"
+            columns: ["credit_reviewed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
           {
@@ -2103,6 +2131,10 @@ export type Database = {
         }
         Returns: string
       }
+      credit_purse_position: {
+        Args: { _client_id: string; _exclude_order?: string }
+        Returns: Record<string, unknown>
+      }
       current_user_role: {
         Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["app_role"]
@@ -2182,6 +2214,10 @@ export type Database = {
         Args: { p_action: string; p_reason?: string; p_request_id: string }
         Returns: undefined
       }
+      review_order_credit_approval: {
+        Args: { p_action: string; p_order_id: string; p_reason?: string }
+        Returns: undefined
+      }
       set_field_visit_status: {
         Args: { p_id: string; p_note?: string; p_status: string }
         Returns: undefined
@@ -2239,6 +2275,7 @@ export type Database = {
         | "payment_verified"
         | "out_for_delivery"
         | "completed"
+        | "pending_credit_approval"
       payment_verification_status: "submitted" | "verified" | "rejected"
       task_status: "todo" | "in_progress" | "completed"
     }
@@ -2403,6 +2440,7 @@ export const Constants = {
         "payment_verified",
         "out_for_delivery",
         "completed",
+        "pending_credit_approval",
       ],
       payment_verification_status: ["submitted", "verified", "rejected"],
       task_status: ["todo", "in_progress", "completed"],
