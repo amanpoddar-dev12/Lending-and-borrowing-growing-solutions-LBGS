@@ -30,6 +30,7 @@ export const qk = {
   locationHistory: (employeeId: string) => ["location-history", employeeId] as const,
 
   orders: ["orders"] as const,
+  creditApprovals: ["orders", "credit-approvals"] as const,
   orderWorkflow: (orderId: string | null) => ["order-workflow", orderId] as const,
   orderDelivery: (orderId: string | null) => ["order-delivery", orderId] as const,
 

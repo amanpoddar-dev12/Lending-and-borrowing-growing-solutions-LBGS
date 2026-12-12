@@ -15,6 +15,7 @@ const styles: Record<string, string> = {
   payment_submitted: "bg-sky-500/15 text-sky-600 ring-sky-500/30 dark:text-sky-400",
   payment_verified: "bg-emerald-500/15 text-emerald-600 ring-emerald-500/30 dark:text-emerald-400",
   out_for_delivery: "bg-indigo-500/15 text-indigo-600 ring-indigo-500/30 dark:text-indigo-400",
+  pending_credit_approval: "bg-orange-500/15 text-orange-600 ring-orange-500/30 dark:text-orange-400",
   completed: "bg-amber-500/15 text-amber-600 ring-amber-500/30 dark:text-amber-400",
 };
 

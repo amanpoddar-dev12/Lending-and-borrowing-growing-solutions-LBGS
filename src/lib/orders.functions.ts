@@ -83,8 +83,11 @@ export const createOrder = createServerFn({ method: "POST" })
 
     // Auto-route straight to the client for approval. Orders that tripped the
     // employee limit stay "pending" so admin approval still happens first.
+    // An order over the customer's available credit is held by the database
+    // until an admin decides, so it is not sent to the client yet.
+    const heldForCredit = (order.status as string) === "pending_credit_approval";
     let autoSubmitted = false;
-    if (status === "confirmed") {
+    if (status === "confirmed" && !heldForCredit) {
       const { error: submitError } = await supabase.rpc("submit_order_for_client", { p_id: order.id });
       if (!submitError) {
         autoSubmitted = true;
@@ -94,7 +97,7 @@ export const createOrder = createServerFn({ method: "POST" })
 
     // Notify client (the approval RPC already notifies when auto-submitted).
     const { data: cli } = await supabase.from("clients").select("user_id, business_name").eq("id", data.client_id).maybeSingle();
-    if (cli?.user_id && !autoSubmitted) {
+    if (cli?.user_id && !autoSubmitted && !heldForCredit) {
       await supabase.from("notifications").insert({
         user_id: cli.user_id, type: "order", title: "New order received",
         message: `Order ${order.order_number} pending your review`, reference_id: order.id,
@@ -149,6 +152,56 @@ export const updateOrderStatus = createServerFn({ method: "POST" })
     const { data: isAdmin } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
     if (!isAdmin) throw new Error("Forbidden");
     const { error } = await context.supabase.from("orders").update({ status: data.status }).eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+/** Admin: orders held for credit approval, plus the decisions already taken. */
+export const listCreditApprovals = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data: isAdmin } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    if (!isAdmin) throw new Error("Forbidden");
+    const { data, error } = await context.supabase
+      .from("orders")
+      .select("id, order_number, total_amount, status, created_at, credit_approval_status, credit_approval_reason, credit_reviewed_at, credit_check, clients(business_name), employee:employee_id(name), reviewer:credit_reviewed_by(name)")
+      .not("credit_approval_status", "is", null)
+      .order("created_at", { ascending: false })
+      .limit(200);
+    if (error) throw new Error(error.message);
+    return (data ?? []).map((o: any) => ({
+      id: o.id as string,
+      order_number: o.order_number as string,
+      total_amount: Number(o.total_amount),
+      created_at: o.created_at as string,
+      decision: o.credit_approval_status as "pending" | "approved" | "rejected",
+      reason: (o.credit_approval_reason ?? null) as string | null,
+      reviewed_at: (o.credit_reviewed_at ?? null) as string | null,
+      client_name: (o.clients?.business_name ?? null) as string | null,
+      employee_name: (o.employee?.name ?? null) as string | null,
+      reviewer_name: (o.reviewer?.name ?? null) as string | null,
+      credit_limit: Number(o.credit_check?.credit_limit ?? 0),
+      used: Number(o.credit_check?.used ?? 0),
+      reserved: Number(o.credit_check?.reserved ?? 0),
+      available: Number(o.credit_check?.available ?? 0),
+      shortfall: Number(o.credit_check?.shortfall ?? 0),
+    }));
+  });
+
+/** Admin decision on a held order. The database routine locks the order so only the first decision applies. */
+export const reviewCreditApproval = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) =>
+    z.object({
+      id: z.string().uuid(),
+      action: z.enum(["approve", "reject"]),
+      reason: z.string().trim().max(500).optional(),
+    }).refine((v) => v.action === "approve" || Boolean(v.reason), { message: "A reason is required to reject" }).parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase.rpc("review_order_credit_approval", {
+      p_order_id: data.id, p_action: data.action, p_reason: data.reason ?? "",
+    });
     if (error) throw new Error(error.message);
     return { ok: true };
   });

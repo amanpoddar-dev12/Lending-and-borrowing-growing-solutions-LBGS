@@ -172,7 +172,8 @@
     "payment_submitted": "भुगतान सत्यापन में",
     "payment_verified": "भुगतान सत्यापित",
     "out_for_delivery": "डिस्पैच किया",
-    "completed": "डिलीवर — भुगतान बाकी"
+    "completed": "डिलीवर — भुगतान बाकी",
+    "pending_credit_approval": "क्रेडिट स्वीकृति लंबित"
   },
   "pending": {
     "title": "लंबित कार्रवाइयाँ",

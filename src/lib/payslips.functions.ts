@@ -14,7 +14,6 @@ const componentsSchema = z.object({
   hra: money.default(0),
   allowances: money.default(0),
   bonus: money.default(0),
-  commission: money.default(0),
   other_earnings: money.default(0),
   bsr_amount: money.default(0),
   pf: money.default(0),

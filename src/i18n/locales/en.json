@@ -172,7 +172,8 @@
     "payment_submitted": "Payment under verification",
     "payment_verified": "Payment verified",
     "out_for_delivery": "Dispatched",
-    "completed": "Delivered — payment due"
+    "completed": "Delivered — payment due",
+    "pending_credit_approval": "Pending credit approval"
   },
   "pending": {
     "title": "Pending actions",

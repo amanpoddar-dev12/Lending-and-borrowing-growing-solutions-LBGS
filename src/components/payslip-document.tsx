@@ -13,7 +13,6 @@ export const FIELD_LABELS: Record<string, string> = {
   hra: "HRA",
   allowances: "Allowance",
   bonus: "Bonus / incentive",
-  commission: "Commission",
   other_earnings: "Other earnings",
   bsr_amount: "Best Salesman Reward (BSR)",
   lic_amount: "LIC amount",

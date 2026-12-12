@@ -25,9 +25,9 @@ export const Route = createFileRoute("/_authenticated/admin/employees")({
   head: () => ({
     meta: [
       { title: "Employees — LBGS" },
-      { name: "description", content: "Manage field employees, limits, and commission." },
+      { name: "description", content: "Manage field employees and order limits." },
       { property: "og:title", content: "Employees — LBGS" },
-      { property: "og:description", content: "Manage field employees, limits, and commission." },
+      { property: "og:description", content: "Manage field employees and order limits." },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -54,7 +54,6 @@ function Employees() {
         "Max order value (INR)": num(e.max_order_value),
         "Order limit (count)": Number(e.order_limit ?? 0),
         "Base salary (INR)": num(e.base_salary),
-        "Commission rate (%)": num(Number(e.commission_rate ?? 0) * 100),
         Status: e.active ? "Active" : "Inactive",
       })),
     );
@@ -65,7 +64,7 @@ function Employees() {
       <div className="flex flex-wrap items-center gap-3">
         <div className="min-w-0">
           <h1 className="font-display text-xl font-semibold sm:text-2xl">Employees</h1>
-          <p className="text-sm text-muted-foreground">Field staff, order limits, and commission.</p>
+          <p className="text-sm text-muted-foreground">Field staff and order limits.</p>
         </div>
         <Button variant="outline" className="ml-auto" onClick={exportCsv}><Download className="mr-1 size-4" />Excel</Button>
         <Dialog open={open} onOpenChange={setOpen}>
@@ -86,14 +85,13 @@ function Employees() {
                   <th className="py-3">Territory</th>
                   <th className="py-3">Max order</th>
                   <th className="py-3">Order limit</th>
-                  <th className="py-3">Commission</th>
                   <th className="py-3">Access</th>
                   <th className="py-3">Status</th>
                   <th className="py-3 pr-4 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {data.length === 0 && <tr><td colSpan={8} className="px-4 py-8 text-center text-muted-foreground">No employees yet</td></tr>}
+                {data.length === 0 && <tr><td colSpan={7} className="px-4 py-8 text-center text-muted-foreground">No employees yet</td></tr>}
                 {data.map((e: any) => (
                   <EmployeeRow key={e.id} e={e} perms={permMap.get(e.id) ?? []} updateFn={updateFn} onSaved={() => invalidateFor(qc, "employee")} />
                 ))}
@@ -116,7 +114,6 @@ function EmployeeRow({ e, perms }: any) {
       <td className="py-3">{e.territory ?? "—"}</td>
       <td className="py-3">{inr(e.max_order_value)}</td>
       <td className="py-3">{e.order_limit}</td>
-      <td className="py-3">{(Number(e.commission_rate) * 100).toFixed(2)}%</td>
       <td className="py-3">
         {perms.length === ALL_PERMISSIONS.length
           ? <Badge variant="secondary">Full access</Badge>

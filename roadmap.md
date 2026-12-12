@@ -19,3 +19,9 @@
 - [ ] Order Payments: read-only customer breakdown on order detail — built, not checked in a browser
 - [ ] Order Payments: analytics cards — built, not checked in a browser
 - [ ] Order Payments: finish browser check (script at /tmp/browser/op/ui.py; first locator needs narrowing to the Summary region)
+
+- [x] Commission removed from Employees page, export, employee/payslip inputs; stored fields marked retired
+- [x] Credit approval: per-customer check, hold + admin notification (database)
+- [x] Credit approval: admin approve/reject panel and history on Credit purse page, status label, employee message — built, not exercised signed-in
+- [x] Credit Purse: undelivered orders released from used credit and shown as reserved
+- [ ] Credit approval: run one real approve, one reject and one delivery as a signed-in admin/employee to confirm

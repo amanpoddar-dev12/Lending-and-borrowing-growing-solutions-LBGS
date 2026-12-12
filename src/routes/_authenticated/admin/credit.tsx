@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { qk } from "@/lib/query-keys";
 import { useRealtimeOrders } from "@/hooks/use-realtime-orders";
+import { CreditApprovals } from "@/components/credit/credit-approvals";
 
 export const Route = createFileRoute("/_authenticated/admin/credit")({
   head: () => ({
@@ -47,6 +48,8 @@ const EVENT_LABELS: Record<string, string> = {
   "order_payments.update": "Payment reviewed",
   "order_payments.delete": "Payment withdrawn",
   "client.credit_limit_changed": "Credit limit changed",
+  "order.pending_credit_approval": "Order held for credit approval",
+  undelivered_orders_released: "Undelivered orders released",
   backfill_recalculation: "System recalculation",
   recalculated: "System recalculation",
 };
@@ -77,9 +80,11 @@ function Credit() {
         const purse = Array.isArray(c.credit_purse) ? c.credit_purse[0] : c.credit_purse;
         const limit = Number(purse?.credit_limit ?? c.credit_limit ?? 0);
         const used = Number(purse?.used_credit ?? 0);
-        const available = Number(purse?.remaining_credit ?? limit - used);
+        const reserved = Number(purse?.reserved_credit ?? 0);
+        // Undelivered orders are not used credit, but they hold room in the purse.
+        const available = Number(purse?.remaining_credit ?? limit - used) - reserved;
         const pct = Number(purse?.utilization_percent ?? (limit > 0 ? (used / limit) * 100 : 0));
-        return { id: c.id, name: c.business_name, limit, used, available, pct, updated: purse?.last_updated };
+        return { id: c.id, name: c.business_name, limit, used, reserved, available, pct, updated: purse?.last_updated };
       }),
     [data],
   );
@@ -89,9 +94,11 @@ function Credit() {
       <div>
         <h1 className="font-display text-xl font-semibold sm:text-2xl">Credit purse</h1>
         <p className="text-sm text-muted-foreground">
-          Live utilization per client — order value outstanding after payments received.
+          Used credit counts delivered orders after payments received. Orders not delivered yet are shown as reserved.
         </p>
       </div>
+
+      <CreditApprovals />
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {rows.map((r) => {
@@ -109,9 +116,10 @@ function Credit() {
                   <Badge variant={tone as any}>{r.pct.toFixed(0)}%</Badge>
                 </div>
                 <Progress value={Math.min(100, Math.max(0, r.pct))} />
-                <div className="grid grid-cols-3 gap-2 text-xs">
+                <div className="grid grid-cols-2 gap-2 text-xs">
                   <div><div className="text-muted-foreground">Limit</div><div className="font-medium">{inr(r.limit)}</div></div>
-                  <div><div className="text-muted-foreground">Used</div><div className="font-medium">{inr(r.used)}</div></div>
+                  <div><div className="text-muted-foreground">Used (delivered)</div><div className="font-medium">{inr(r.used)}</div></div>
+                  <div><div className="text-muted-foreground">Reserved (not delivered)</div><div className="font-medium">{inr(r.reserved)}</div></div>
                   <div>
                     <div className="text-muted-foreground">Available</div>
                     <div className={`font-medium ${r.available < 0 ? "text-destructive" : ""}`}>{inr(r.available)}</div>

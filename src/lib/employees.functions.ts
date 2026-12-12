@@ -92,7 +92,6 @@ export const updateEmployee = createServerFn({ method: "POST" })
       order_limit: z.number().int().positive().optional(),
       max_order_value: z.number().nonnegative().optional(),
       base_salary: z.number().nonnegative().optional(),
-      commission_rate: z.number().min(0).max(1).optional(),
       active: z.boolean().optional(),
     }).parse(d),
   )

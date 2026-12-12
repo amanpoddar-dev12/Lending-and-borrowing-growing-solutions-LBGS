@@ -22,3 +22,5 @@
 - Order Payments writes go only through the `order_payment_action` database routine (locks the order, checks version and idempotency key, writes the audit row in the same transaction); tables have no direct write grants and are append-only by trigger.
 - Order Payments tables use explicit REVOKE then column-level SELECT grants, because database default privileges are permissive; clients read only customer-safe columns, admins read full detail via `admin_order_payment_*` routines.
 - New module tables are `order_adjustments`, `order_delivery_payments` and `order_payment_audit_log`, because `order_payments` and `audit_logs` already serve the proof-verification flow and the general audit page.
+- Credit checks are per customer and live in the `orders_credit_check` trigger and `credit_purse_position`; used credit counts only orders with `credit_utilized_at` (set once at verified delivery), undelivered orders count as reserved, so app code never recomputes either.
+- Credit decisions on held orders go only through `review_order_credit_approval` (row lock, first decision wins); never update `credit_*` columns or leave `pending_credit_approval` directly.

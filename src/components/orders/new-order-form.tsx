@@ -74,7 +74,11 @@ export function NewOrderForm() {
     }),
     onSuccess: (o: any) => {
       invalidateFor(qc, "order");
-      toast.success(`Order ${o.order_number} created`);
+      if (o.status === "pending_credit_approval") {
+        toast.warning(`Order ${o.order_number} is over the customer's available credit and was sent to the admin for credit approval.`);
+      } else {
+        toast.success(`Order ${o.order_number} created`);
+      }
       nav({ to: "/dashboard" });
     },
     onError: (e: any) => toast.error(e.message),
